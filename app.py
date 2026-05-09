@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-st.set_page_config(page_title="🎨 Art Gallery Dashboard", layout="wide")
+st.set_page_config(page_title="Art Gallery Dashboard", layout="wide")
 st.title("🎨 Art Gallery Dashboard")
 st.write("Manage and analyze your art collection!")
 
@@ -16,7 +16,7 @@ if "artworks" not in st.session_state:
     ])
 
 with st.sidebar:
-    st.header("➕ Add New Artwork")
+    st.header("Add New Artwork")
     title = st.text_input("Title")
     artist = st.text_input("Artist")
     year = st.number_input("Year", min_value=1000, max_value=2024, value=2000)
@@ -26,9 +26,20 @@ with st.sidebar:
     if st.button("Add Artwork"):
         new_row = {"Title": title, "Artist": artist, "Year": year, "Medium": medium, "Period": period, "Price": price}
         st.session_state.artworks = pd.concat([st.session_state.artworks, pd.DataFrame([new_row])], ignore_index=True)
-        st.success("✅ Artwork added!")
+        st.success("Artwork added!")
 
-search = st.text_input("🔍 Search by Artist")
+search = st.text_input("Search by Artist")
 df = st.session_state.artworks
 if search:
-    df = df[df
+    df = df[df["Artist"].str.contains(search, case=False)]
+
+st.subheader("Artwork Collection")
+st.dataframe(df, use_container_width=True)
+
+col1, col2 = st.columns(2)
+with col1:
+    fig1 = px.bar(df, x="Title", y="Price", color="Artist", title="Artwork Prices")
+    st.plotly_chart(fig1, use_container_width=True)
+with col2:
+    fig2 = px.pie(df, names="Period", title="Art Periods")
+    st.plotly_chart(fig2, use_container_width=True)
